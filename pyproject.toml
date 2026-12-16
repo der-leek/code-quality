@@ -62,6 +62,8 @@ select = [
 
 ignore = [
     "ANN204",  # No need to annotate return of __init__ (Section 3.19.1)
+    "D107",    # No need to add a docstring for __init__
+    "D105",    # No need to add a docstring for magic methods
     "TRY003",  # Allow custom exception messages at runtime
     "TD003",   # Google style uses TODO(username): rather than issue URLs (Section 3.12)
     "ISC001",  # Avoids conflict with Ruff formatter
