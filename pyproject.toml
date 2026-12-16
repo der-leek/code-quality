@@ -84,10 +84,11 @@ required-imports = [
 ban-relative-imports = "all"  # Section 2.2: Never use relative imports
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"unittest.mock".msg = "Mocking is banned"
-"mock".msg = "Mocking is banned"
-"pytest_mock".msg = "Mocking is banned"
-"pytest.MonkeyPatch".msg = "Monkeypatching is banned"
+"unittest.mock".msg = "Mocking is banned. Pass explicit dependencies or lightweight real objects (e.g., tiny torch.nn.Module) as function arguments instead; refactor global state out of functions if needed."
+"mock".msg = "Mocking is banned. Pass explicit dependencies as arguments instead of patching."
+"pytest_mock".msg = "Mocking is banned. Pass explicit dependencies as arguments instead of using mocker."
+"pytest.MonkeyPatch".msg = "Monkeypatching is banned. Refactor module globals into function parameters with default values rather than patching attributes."
+"types.SimpleNamespace".msg = "Do not use SimpleNamespace as an ad-hoc mock object. Use real domain types, dataclasses, or tiny real nn.Module instances."
 
 [tool.ruff.lint.flake8-unused-arguments]
 ignore-variadic-names = true  # Allow unused *args/**kwargs in overrides
