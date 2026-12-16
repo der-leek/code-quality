@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+if [ -x ".venv/bin/sdsort" ]; then
+    exec .venv/bin/sdsort --check --jobs 4 .
+fi
+
+if command -v sdsort >/dev/null 2>&1; then
+    exec sdsort --check --jobs 4 .
+fi
+
+echo "sdsort not found in .venv/bin or PATH" >&2
+exit 1
