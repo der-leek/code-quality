@@ -1,0 +1,96 @@
+[project]
+name = "code-quality"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest",
+    "ruff",
+    "sdsort",
+    "ty",
+]
+
+
+[tool.pytest.ini_options]
+addopts = [
+    "-p", "no:monkeypatch",
+    "-p", "no:pytest_mock",
+]
+
+# =====================================
+# Google Python Style Guide Enforcement
+# =====================================
+# (https://google.github.io/styleguide/pyguide.html)
+
+[tool.ruff]
+extend-exclude = ["*.md", "*.json"]
+respect-gitignore = true
+line-length = 80  # Section 3.2: 80-character line limit
+
+[tool.ruff.format]
+quote-style = "double"   # Section 3.10: Consistent double quotes
+indent-style = "space"   # Section 3.4: 4 spaces per indentation level
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",       # Standard pycodestyle and pyflakes
+    "D",                 # pydocstyle (Section 3.8)
+    "I",                 # isort (Section 3.13)
+    "N",                 # pep8-naming (Section 3.16)
+    "A",                 # flake8-builtins: No shadowing builtins (Section 3.16.1)
+    "FBT",               # flake8-boolean-trap: Readable call sites (Sections 2.12, 3.16)
+    "C4",                # flake8-comprehensions (Sections 2.7, 2.8)
+    "PL",                # Pylint (Sections 2.1, 2.5)
+    "UP",                # pyupgrade (Modern Python)
+    "TD",                # flake8-todos: TODO(user) format (Section 3.12)
+    "FIX",               # flake8-fixme: Ban FIXME/XXX/HACK (Section 3.12)
+    "B",                 # flake8-bugbear: Mutable defaults & traps (Section 2.12)
+    "RUF",               # Ruff rules: Mutable class vars RUF012 (Section 2.12)
+    "ICN",               # flake8-import-conventions (Section 2.2)
+    "INP",               # flake8-no-pep420: Require __init__.py (Section 2.3)
+    "TID",               # flake8-tidy-imports: Ban relative imports (Section 2.2)
+    "PERF",              # Perflint: Default iterators (Section 2.8)
+    "BLE", "TRY",        # Exceptions (Section 2.4)
+    "SIM", "RET", "PIE", # True/False, returns & control flow (Sections 2.11, 2.14, 3.11)
+    "G", "LOG",          # Logging: Lazy %s formatting (Section 3.10.1)
+    "FLY", "ISC", "Q",   # Strings & quotes (Section 3.10)
+    "EXE",               # Shebangs (Section 3.7)
+    "ANN", "TC",         # Type annotations (Sections 2.21, 3.19)
+    "ARG",               # Unused arguments must start with _ (Section 3.16.2)
+    "ERA",               # Dead commented-out code (Section 3.8)
+    "S102", "S307",      # Ban exec() and eval() power features (Section 2.19)
+]
+
+ignore = [
+    "ANN204",  # No need to annotate return of __init__ (Section 3.19.1)
+    "TRY003",  # Allow custom exception messages at runtime
+    "TD003",   # Google style uses TODO(username): rather than issue URLs (Section 3.12)
+    "ISC001",  # Avoids conflict with Ruff formatter
+]
+
+[tool.ruff.lint.pylint]
+max-positional-args = 5
+max-args = 10
+
+[tool.ruff.lint.isort]
+force-single-line = true                               # Section 3.13: One import per line
+single-line-exclusions = ["typing", "collections.abc"] # Section 3.13: Allowed exceptions
+force-sort-within-sections = true                      # Section 3.13: Mix import & from-import alphabetically
+order-by-type = false                                  # Section 3.13: Pure lexicographical sort
+required-imports = [
+    "from __future__ import annotations",              # Section 3.19: Forward references
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"  # Section 2.2: Never use relative imports
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"unittest.mock".msg = "Mocking is banned"
+"mock".msg = "Mocking is banned"
+"pytest_mock".msg = "Mocking is banned"
+"pytest.MonkeyPatch".msg = "Monkeypatching is banned"
+
+[tool.ruff.lint.flake8-unused-arguments]
+ignore-variadic-names = true  # Allow unused *args/**kwargs in overrides
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"  # Section 3.8: Google docstring format
