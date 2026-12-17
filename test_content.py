@@ -53,7 +53,7 @@ def test_only_ascii_characters() -> None:
 
     if violations:
         details = "\n".join(violations)
-        pytest.fail(
+        raise pytest.fail.Exception(
             f"Found {len(violations)} non-ASCII character(s):\n{details}"
         )
 
@@ -61,13 +61,13 @@ def test_only_ascii_characters() -> None:
 def test_readability() -> None:
     """Validate that code passes Ruff lint checks."""
     if subprocess.run(["ruff", "check", "."], check=False).returncode != 0:
-        pytest.fail("Readability error(s) found!")
+        raise pytest.fail.Exception("Readability error(s) found!")
 
 
 def test_type_safety() -> None:
     """Validate that code passes ty type checks."""
     if subprocess.run(["ty", "check", "."], check=False).returncode != 0:
-        pytest.fail("Typing error(s) found!")
+        raise pytest.fail.Exception("Typing error(s) found!")
 
 
 def test_max_file_length() -> None:
@@ -79,15 +79,12 @@ def test_max_file_length() -> None:
         with py_file.open(encoding="utf-8") as f:
             line_count = sum(1 for _ in f)
         if line_count > max_lines:
-            violations.append(
-                f"{py_file}: {line_count} lines (max {max_lines})"
-            )
+            violations.append(f"{py_file}: {line_count} lines (max {max_lines})")
 
     if violations:
         details = "\n".join(violations)
-        pytest.fail(
-            f"Found {len(violations)} file(s) exceeding {max_lines} lines:\n"
-            f"{details}"
+        raise pytest.fail.Exception(
+            f"Found {len(violations)} file(s) exceeding {max_lines} lines:\n{details}"
         )
 
 

@@ -45,7 +45,9 @@ def test_lean_init_files() -> None:
         errors.append(f"Non-docstring statements found:\n{details}")
 
     if errors:
-        pytest.fail("__init__.py violation(s) found!\n" + "\n\n".join(errors))
+        raise pytest.fail.Exception(
+            "__init__.py violation(s) found!\n" + "\n\n".join(errors)
+        )
 
 
 def _validate_init_file(
@@ -102,11 +104,7 @@ def _get_package_modules(init_file: pathlib.Path) -> set[str]:
     """Return module and subpackage names inside init_file's directory."""
     modules = set()
     for item in init_file.parent.iterdir():
-        is_module = (
-            item.is_file()
-            and item.suffix == ".py"
-            and item.name != "__init__.py"
-        )
+        is_module = item.is_file() and item.suffix == ".py" and item.name != "__init__.py"
         if is_module:
             modules.add(item.stem)
         elif item.is_dir() and (item / "__init__.py").exists():
@@ -118,11 +116,7 @@ def _parse_documented_modules(docstring: str) -> set[str] | None:
     """Extract module names from a Google-style Modules docstring section."""
     lines = docstring.splitlines()
     header_index = next(
-        (
-            i
-            for i, line in enumerate(lines)
-            if _MODULES_HEADER_PATTERN.match(line)
-        ),
+        (i for i, line in enumerate(lines) if _MODULES_HEADER_PATTERN.match(line)),
         None,
     )
     if header_index is None:
@@ -142,9 +136,7 @@ def _parse_documented_modules(docstring: str) -> set[str] | None:
             break
         if entry_indent is None:
             entry_indent = indent
-        if indent <= entry_indent and (
-            match := _MODULE_ENTRY_PATTERN.match(stripped)
-        ):
+        if indent <= entry_indent and (match := _MODULE_ENTRY_PATTERN.match(stripped)):
             names.add(match.group(1))
 
     return names
@@ -168,16 +160,14 @@ def test_no_direct_member_imports() -> None:
             ):
                 continue
             violations.extend(
-                f"{py_file}:{node.lineno}: "
-                f"from {node.module} import {alias.name}"
+                f"{py_file}:{node.lineno}: from {node.module} import {alias.name}"
                 for alias in node.names
-                if alias.name != "*"
-                and not _is_module_import(node.module, alias.name)
+                if alias.name != "*" and not _is_module_import(node.module, alias.name)
             )
 
     if violations:
         details = "\n".join(violations)
-        pytest.fail(
+        raise pytest.fail.Exception(
             f"Found {len(violations)} direct member import(s):\n{details}"
         )
 
@@ -185,11 +175,13 @@ def test_no_direct_member_imports() -> None:
 @functools.cache
 def _is_module_import(module_name: str, member_name: str) -> bool:
     """Return whether member_name in module_name resolves to a module."""
-    base_path = pathlib.Path(*module_name.split("."))
-    if (base_path / f"{member_name}.py").exists() or (
-        base_path / member_name / "__init__.py"
-    ).exists():
-        return True
+    rel_parts = pathlib.Path(*module_name.split("."))
+    for root_dir in (pathlib.Path("."), pathlib.Path("src")):
+        base_path = root_dir / rel_parts
+        if (base_path / f"{member_name}.py").exists() or (
+            base_path / member_name / "__init__.py"
+        ).exists():
+            return True
 
     try:
         module = importlib.import_module(module_name)

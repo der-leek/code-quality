@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import os
 import pathlib
 from typing import TYPE_CHECKING
 
@@ -30,8 +31,13 @@ def scan_files_by_line() -> Iterator[tuple[pathlib.Path, int, str]]:
 
 
 def iter_files(extension: str = ".py") -> Iterator[pathlib.Path]:
-    """Yield repository files matching the given extension."""
-    excluded_dirs = {".venv", "venv", ".env", "env", ".ipynb_checkpoints"}
-    for file_path in pathlib.Path(".").rglob(f"*{extension}"):
-        if not excluded_dirs.intersection(file_path.parts):
-            yield file_path
+    """Yield files matching extension under src and tests."""
+    for base_dir in ("src", "tests"):
+        if not pathlib.Path(base_dir).exists():
+            continue
+        for root, dirs, files in os.walk(base_dir):
+            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+            root_path = pathlib.Path(root)
+            for filename in sorted(files):
+                if filename.endswith(extension):
+                    yield root_path / filename
