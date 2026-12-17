@@ -16,10 +16,11 @@ If a method or process could be simplified, present a plan to the user to make i
 You must not include comments (excluding the exisitng ones in `pyproject.toml`); the code you write should be so simple and readable no comments are necessary.
 
 ## Taste
-Minimize indentations: prefer early returns and negative conditional checks and use try/except blocks wisely.
-Prefer locally-scoped constants over module-level ones.
-Private helper functions should be prefixed by an underscore.
-Prefer `from x.y import z` patterns over `import x.y.z`
+- Minimize indentations: avoid nested comprehensions, assign intermediate products to local variables or helpers to reduce nested parentheses, and prefer early returns and negative conditional checks.
+- Prefer locally-scoped constants over module-level ones.
+- Private helper functions should be prefixed by an underscore.
+- Prefer `from x.y import z` patterns over `import x.y.z`.
+- Separate semantic sections of code with whitespace.
 
 ## Codebase Quality
 All code you write should pass linting and type safety checks.

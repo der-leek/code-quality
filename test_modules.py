@@ -104,7 +104,11 @@ def _get_package_modules(init_file: pathlib.Path) -> set[str]:
     """Return module and subpackage names inside init_file's directory."""
     modules = set()
     for item in init_file.parent.iterdir():
-        is_module = item.is_file() and item.suffix == ".py" and item.name != "__init__.py"
+        is_module = (
+            item.is_file()
+            and item.suffix == ".py"
+            and item.name != "__init__.py"
+        )
         if is_module:
             modules.add(item.stem)
         elif item.is_dir() and (item / "__init__.py").exists():
@@ -116,7 +120,11 @@ def _parse_documented_modules(docstring: str) -> set[str] | None:
     """Extract module names from a Google-style Modules docstring section."""
     lines = docstring.splitlines()
     header_index = next(
-        (i for i, line in enumerate(lines) if _MODULES_HEADER_PATTERN.match(line)),
+        (
+            i
+            for i, line in enumerate(lines)
+            if _MODULES_HEADER_PATTERN.match(line)
+        ),
         None,
     )
     if header_index is None:
@@ -136,7 +144,9 @@ def _parse_documented_modules(docstring: str) -> set[str] | None:
             break
         if entry_indent is None:
             entry_indent = indent
-        if indent <= entry_indent and (match := _MODULE_ENTRY_PATTERN.match(stripped)):
+        if indent <= entry_indent and (
+            match := _MODULE_ENTRY_PATTERN.match(stripped)
+        ):
             names.add(match.group(1))
 
     return names
@@ -160,9 +170,11 @@ def test_no_direct_member_imports() -> None:
             ):
                 continue
             violations.extend(
-                f"{py_file}:{node.lineno}: from {node.module} import {alias.name}"
+                f"{py_file}:{node.lineno}: "
+                f"from {node.module} import {alias.name}"
                 for alias in node.names
-                if alias.name != "*" and not _is_module_import(node.module, alias.name)
+                if alias.name != "*"
+                and not _is_module_import(node.module, alias.name)
             )
 
     if violations:

@@ -31,13 +31,23 @@ def scan_files_by_line() -> Iterator[tuple[pathlib.Path, int, str]]:
 
 
 def iter_files(extension: str = ".py") -> Iterator[pathlib.Path]:
-    """Yield files matching extension under src and tests."""
-    for base_dir in ("src", "tests"):
-        if not pathlib.Path(base_dir).exists():
-            continue
-        for root, dirs, files in os.walk(base_dir):
-            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
-            root_path = pathlib.Path(root)
-            for filename in sorted(files):
-                if filename.endswith(extension):
-                    yield root_path / filename
+    """Yield repository files matching extension, pruning caches and envs."""
+    excluded_dirs = {
+        ".venv",
+        "venv",
+        ".env",
+        "env",
+        ".git",
+        ".ipynb_checkpoints",
+        "__pycache__",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".ty_cache",
+        ".mypy_cache",
+    }
+    for root, dirs, files in os.walk("."):
+        dirs[:] = sorted(d for d in dirs if d not in excluded_dirs)
+        root_path = pathlib.Path(root)
+        for filename in sorted(files):
+            if filename.endswith(extension):
+                yield root_path / filename

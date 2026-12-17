@@ -96,10 +96,13 @@ def _extract_untracked_suppressions() -> list[str]:
         file_path = pathlib.Path(raw_path)
         if not file_path.is_file():
             continue
-        with file_path.open(encoding="utf-8", errors="replace") as f:
-            for line_num, line in enumerate(f, start=1):
-                if _SUPPRESSION_PATTERN.search(line):
-                    findings.append(f"{file_path}:{line_num}: {line.strip()}")
+        lines = file_path.read_text(
+            encoding="utf-8",
+            errors="replace",
+        ).splitlines()
+        for line_num, line in enumerate(lines, start=1):
+            if _SUPPRESSION_PATTERN.search(line):
+                findings.append(f"{file_path}:{line_num}: {line.strip()}")
     return findings
 
 
